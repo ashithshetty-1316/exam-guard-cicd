@@ -15,7 +15,7 @@ pipeline {
                 sh '''
                     docker run --rm \
                       -v "$(pwd)":/workspace \
-                      -v "$HOME/.m2":/root/.m2 \
+                      -v maven-m2-cache:/root/.m2 \
                       -w /workspace \
                       maven:3.9-eclipse-temurin-21 mvn test
                 '''
