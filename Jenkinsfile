@@ -2,7 +2,7 @@ pipeline {
 agent any
 
 environment {
-    PATH = "C:\\terraform;${env.PATH}"
+    PATH = "C:\\terraform;C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
     DOCKER_IMAGE = "ashithshetty13/exam-guard-portal"
 }
 
@@ -67,12 +67,11 @@ stages {
 post {
     always {
         withCredentials([string(credentialsId: 'slack-bot-token', variable: 'SLACK_TOKEN')]) {
-            sh '''
-              STATUS_MSG="exam-guard-pipeline ${currentBuild.currentResult}"
+            sh """
               curl -s -X POST -H "Authorization: Bearer ${SLACK_TOKEN}" -H "Content-type: application/json" \
-                --data "{\\"channel\\":\\"#new-channel\\",\\"text\\":\\"${STATUS_MSG}\\"}" \
+                --data '{"channel":"#new-channel","text":"exam-guard-pipeline ${currentBuild.currentResult}"}' \
                 https://slack.com/api/chat.postMessage
-            '''
+            """
         }
     }
 }
