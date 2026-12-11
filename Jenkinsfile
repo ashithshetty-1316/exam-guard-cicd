@@ -42,6 +42,7 @@ pipeline {
                         echo "\$DOCKER_PASS" | docker login -u "\$DOCKER_USER" --password-stdin
                         docker build -f ${DOCKERFILE_PATH} -t ${DOCKER_REPO}:${env.IMG_TAG} -t ${DOCKER_REPO}:latest .
                         pushed=0
+                        pushed=0
                         for attempt in 1 2 3; do
                             if docker push ${DOCKER_REPO}:${env.IMG_TAG} && docker push ${DOCKER_REPO}:latest; then
                                 pushed=1
