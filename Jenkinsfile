@@ -26,7 +26,7 @@ pipeline {
                 sh """
                     docker run --rm \
                         -v "\$PWD":/usr/src/app \
-                        -v "\$HOME/.m2":/root/.m2 \
+                        -v maven-m2-cache:/root/.m2 \
                         -w /usr/src/app \
                         maven:3.9-eclipse-temurin-21 \
                         mvn -B clean test -Dtest=!ExamProctorSeleniumTest
@@ -77,7 +77,7 @@ pipeline {
                 sh """
                     docker run --rm \
                         -v "\$PWD":/usr/src/app \
-                        -v "\$HOME/.m2":/root/.m2 \
+                        -v maven-m2-cache:/root/.m2 \
                         -w /usr/src/app \
                         maven:3.9-eclipse-temurin-21 \
                         mvn -B test -Dtest=ExamProctorSeleniumTest -Dexam.url=${EXAM_URL}
