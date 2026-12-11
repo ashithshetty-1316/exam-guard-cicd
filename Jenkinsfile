@@ -41,8 +41,16 @@ pipeline {
                     sh """
                         echo "\$DOCKER_PASS" | docker login -u "\$DOCKER_USER" --password-stdin
                         docker build -f ${DOCKERFILE_PATH} -t ${DOCKER_REPO}:${env.IMG_TAG} -t ${DOCKER_REPO}:latest .
-                        docker push ${DOCKER_REPO}:${env.IMG_TAG}
-                        docker push ${DOCKER_REPO}:latest
+                        pushed=0
+                        for attempt in 1 2 3; do
+                            if docker push ${DOCKER_REPO}:${env.IMG_TAG} && docker push ${DOCKER_REPO}:latest; then
+                                pushed=1
+                                break
+                            fi
+                            echo "Push attempt $attempt failed, retrying in 10s..."
+                            sleep 10
+                        done
+                        [ "$pushed" -eq 1 ]
                         docker image prune -f --filter "until=24h"
                     """
                 }
