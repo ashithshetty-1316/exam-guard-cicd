@@ -17,7 +17,7 @@ pipeline {
                       -v "$(pwd)":/workspace \
                       -v maven-m2-cache:/root/.m2 \
                       -w /workspace \
-                      maven:3.9-eclipse-temurin-21 mvn -Dtest='!ExamProctorSeleniumTest' -Dsurefire.failIfNoSpecifiedTests=false test
+                      maven:3.9-eclipse-temurin-21 mvn -Dtest='!ExamProctorSeleniumTest' -Dsurefire.failIfNoSpecifiedTests=false package
                 '''
             }
         }
