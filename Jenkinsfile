@@ -2,7 +2,7 @@ pipeline {
 agent any
 
 environment {
-    PATH = "C:\\terraform;C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
+    PATH = "C:\\terraform;C:\\\\Users\\\\User\\\\AppData\\\\Local\\\\Programs\\\\DockerDesktop\\\\resources\\\\bin;"
     DOCKER_IMAGE = "ashithshetty13/exam-guard-portal"
 }
 
@@ -10,6 +10,7 @@ stages {
     stage('1. Checkout & Unit Tests') {
         steps {
             sh '''
+              docker version
               docker run --rm \
                 -v /c/ProgramData/Jenkins/.jenkins/workspace/exam-guard-pipeline:/workspace \
                 -v maven-m2-cache:/root/.m2 \
@@ -24,17 +25,17 @@ stages {
         steps {
             withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                 sh '''
-                  echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-                  docker build -f dockerfile -t "${DOCKER_IMAGE}:${BUILD_NUMBER}" -t "${DOCKER_IMAGE}:latest" .
+                  echo "" | docker login -u "" --password-stdin
+                  docker build -f dockerfile -t ":" -t ":latest" .
                   pushed=0
                   for attempt in 1 2 3; do
-                    if docker push "${DOCKER_IMAGE}:${BUILD_NUMBER}" && docker push "${DOCKER_IMAGE}:latest"; then
+                    if docker push ":" && docker push ":latest"; then
                       pushed=1
                       break
                     fi
                     sleep 5
                   done
-                  [ "$pushed" -eq 1 ]
+                  [ "" -eq 1 ]
                   docker image prune -f --filter until=24h
                 '''
             }
@@ -67,11 +68,11 @@ stages {
 post {
     always {
         withCredentials([string(credentialsId: 'slack-bot-token', variable: 'SLACK_TOKEN')]) {
-            sh """
-              curl -s -X POST -H "Authorization: Bearer ${SLACK_TOKEN}" -H "Content-type: application/json" \
-                --data '{"channel":"#new-channel","text":"exam-guard-pipeline ${currentBuild.currentResult}"}' \
+            sh '''
+              curl -s -X POST -H "Authorization: Bearer " -H "Content-type: application/json" \
+                --data '{"channel":"#new-channel","text":"exam-guard-pipeline build finished"}' \
                 https://slack.com/api/chat.postMessage
-            """
+            '''
         }
     }
 }
