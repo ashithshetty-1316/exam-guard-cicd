@@ -5,6 +5,7 @@ pipeline {
         DOCKER_REPO     = 'ashithshetty13/exam-guard-portal'
         DOCKERFILE_PATH = 'Dockerfile'
         IMG_TAG         = "${env.BUILD_NUMBER}"
+    PATH            = "/c/Users/User/AppData/Local/Programs/DockerDesktop/resources/bin:${env.PATH}"
     }
 
     stages {
