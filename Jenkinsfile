@@ -47,10 +47,10 @@ pipeline {
                                 pushed=1
                                 break
                             fi
-                            echo "Push attempt $attempt failed, retrying in 10s..."
+                            echo "Push attempt $$attempt failed, retrying in 10s..."
                             sleep 10
                         done
-                        [ "$pushed" -eq 1 ]
+                        [ "$$pushed" -eq 1 ]
                         docker image prune -f --filter "until=24h"
                     """
                 }
