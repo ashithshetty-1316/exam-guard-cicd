@@ -9,7 +9,9 @@ stages {
     stage('1. Checkout & Unit Tests') {
         steps {
             sh '''
+              export PATH="$PATH:/c/Users/User/AppData/Local/Programs/DockerDesktop/resources/bin:/c/terraform"
               export MSYS_NO_PATHCONV=1
+              docker version
               docker run --rm \
                 -v /c/ProgramData/Jenkins/.jenkins/workspace/exam-guard-pipeline:/workspace \
                 -v maven-m2-cache:/root/.m2 \
@@ -24,6 +26,7 @@ stages {
         steps {
             withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                 sh '''
+                  export PATH="$PATH:/c/Users/User/AppData/Local/Programs/DockerDesktop/resources/bin:/c/terraform"
                   export MSYS_NO_PATHCONV=1
                   echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
                   docker build -f dockerfile -t "${DOCKER_IMAGE}:${BUILD_NUMBER}" -t "${DOCKER_IMAGE}:latest" .
@@ -45,6 +48,7 @@ stages {
     stage('3. Terraform Namespace & K8s Deploy') {
         steps {
             sh '''
+              export PATH="$PATH:/c/Users/User/AppData/Local/Programs/DockerDesktop/resources/bin:/c/terraform"
               terraform -chdir=infra/terraform init
               terraform -chdir=infra/terraform apply -auto-approve
             '''
@@ -54,6 +58,7 @@ stages {
     stage('4. Selenium + Java Verification') {
         steps {
             sh '''
+              export PATH="$PATH:/c/Users/User/AppData/Local/Programs/DockerDesktop/resources/bin:/c/terraform"
               export MSYS_NO_PATHCONV=1
               docker run --rm \
                 -v /c/ProgramData/Jenkins/.jenkins/workspace/exam-guard-pipeline:/workspace \
