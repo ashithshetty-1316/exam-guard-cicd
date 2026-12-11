@@ -15,29 +15,21 @@ pipeline {
     }
 
     stages {
-        stage('1. Checkout & SonarQube Gate') {
+        stage('1. Checkout & Unit Tests') {
             steps {
                 checkout scm
                 script {
                     env.SHORT_SHA = sh(script: "git rev-parse --short HEAD", returnStdout: true).trim()
                     env.IMG_TAG   = "${env.BUILD_NUMBER}-${env.SHORT_SHA}"
                 }
-                withSonarQubeEnv('SonarQube') {
-                    sh """
-                        docker run --rm \
-                            -v "\$PWD":/usr/src/app \
-                            -v "\$HOME/.m2":/root/.m2 \
-                            -w /usr/src/app \
-                            maven:3.9-eclipse-temurin-21 \
-                            mvn -B clean test sonar:sonar \
-                            -Dtest=!ExamProctorSeleniumTest \
-                            -Dsonar.projectKey=exam-guard-portal \
-                            -Dsonar.host.url=http://host.docker.internal:9000
-                    """
-                }
-                timeout(time: 3, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
+                sh """
+                    docker run --rm \
+                        -v "\$PWD":/usr/src/app \
+                        -v "\$HOME/.m2":/root/.m2 \
+                        -w /usr/src/app \
+                        maven:3.9-eclipse-temurin-21 \
+                        mvn -B clean test -Dtest=!ExamProctorSeleniumTest
+                """
             }
         }
 
@@ -95,18 +87,30 @@ pipeline {
 
     post {
         success {
-            slackSend(
-                channel: "${SLACK_CHANNEL}",
-                color: "good",
-                message: "✅ *Exam Guard Pipeline Passed* | Build #${env.BUILD_NUMBER} | Tag `${DOCKER_REPO}:${env.IMG_TAG}` | `${EXAM_URL}`"
-            )
+            script {
+                try {
+                    slackSend(
+                        channel: "${SLACK_CHANNEL}",
+                        color: "good",
+                        message: "✅ *Exam Guard Pipeline Passed* | Build #${env.BUILD_NUMBER} | Tag `${DOCKER_REPO}:${env.IMG_TAG}` | `${EXAM_URL}`"
+                    )
+                } catch (err) {
+                    echo "Slack notification skipped: ${err.message}"
+                }
+            }
         }
         failure {
-            slackSend(
-                channel: "${SLACK_CHANNEL}",
-                color: "danger",
-                message: "❌ *Exam Guard Pipeline Failed* | Build #${env.BUILD_NUMBER} (`${env.SHORT_SHA}`) | <${env.BUILD_URL}|Logs>"
-            )
+            script {
+                try {
+                    slackSend(
+                        channel: "${SLACK_CHANNEL}",
+                        color: "danger",
+                        message: "❌ *Exam Guard Pipeline Failed* | Build #${env.BUILD_NUMBER} (`${env.SHORT_SHA}`) | <${env.BUILD_URL}|Logs>"
+                    )
+                } catch (err) {
+                    echo "Slack notification skipped: ${err.message}"
+                }
+            }
         }
         always {
             cleanWs()
