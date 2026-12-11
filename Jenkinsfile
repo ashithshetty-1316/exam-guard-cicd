@@ -8,6 +8,7 @@ pipeline {
         EXAM_URL        = "http://127.0.0.1:30080"
         SLACK_CHANNEL   = "#exam-ops"
         PATH            = "/c/Users/User/AppData/Local/Programs/DockerDesktop/resources/bin:${env.PATH}"
+        MSYS_NO_PATHCONV = "1"
     }
 
     options {
@@ -53,13 +54,13 @@ pipeline {
                 sh """
                     docker run --rm \
                         -v "\$PWD/infra/terraform":/workspace \
-                        -v "\$HOME/.kube":/root/.kube \
+                        -v "/c/Users/User/.kube":/root/.kube \
                         -w /workspace \
                         hashicorp/terraform:1.9 \
                         init -input=false
                     docker run --rm \
                         -v "\$PWD/infra/terraform":/workspace \
-                        -v "\$HOME/.kube":/root/.kube \
+                        -v "/c/Users/User/.kube":/root/.kube \
                         -w /workspace \
                         hashicorp/terraform:1.9 \
                         apply -auto-approve -var="namespace=${EXAM_NS}" -var="kubeconfig_path=/root/.kube/config"
