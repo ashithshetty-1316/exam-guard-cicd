@@ -36,6 +36,11 @@ pipeline {
         }
 
         stage('2. Docker Build, Push & Prune') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    sh """
+                        echo "\$DOCKER_PASS" | docker login -u "\$DOCKER_USER" --password-stdin
+                        docker build -f ${DOCKERFILE_PATH} -t ${DOCKER_REPO}:${env.IMG_TAG} -t ${DOCKER_REPO}:latest .
                         pushed=0
                         for attempt in 1 2 3; do
                             if docker push ${DOCKER_REPO}:${env.IMG_TAG} && docker push ${DOCKER_REPO}:latest; then
