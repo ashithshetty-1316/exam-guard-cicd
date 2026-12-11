@@ -7,6 +7,7 @@ pipeline {
         EXAM_NS         = "exam-guard-ns"
         EXAM_URL        = "http://127.0.0.1:30080"
         SLACK_CHANNEL   = "#exam-ops"
+        PATH            = "/c/Program Files/Docker/Docker/resources/bin:${env.PATH}"
     }
 
     options {
