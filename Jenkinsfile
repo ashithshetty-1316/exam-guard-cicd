@@ -30,7 +30,7 @@ pipeline {
                         -v maven-m2-cache:/root/.m2 \
                         -w /usr/src/app \
                         maven:3.9-eclipse-temurin-21 \
-                        mvn -B clean test -Dtest=!ExamProctorSeleniumTest
+                        mvn -B clean test -Dtest=!ExamProctorSeleniumTest -Dsurefire.failIfNoSpecifiedTests=false \
                 """
             }
         }
