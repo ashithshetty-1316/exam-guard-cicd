@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Autonomous Lab Exam Portal</title>
+</head>
+<body>
+  <h1 id="portal-title">Lab Exam Proctoring Active</h1>
+  <p id="status-banner">Session Locked: Tab switching is monitored.</p>
+  <button id="submit-btn" type="button" onclick="submitAnswer()">Submit Answer</button>
+  <div id="result"></div>
+
+  <script>
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        fetch("/api/violation", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "TAB_HIDDEN" })
+        });
+        document.getElementById("status-banner").innerText =
+          "Violation Flagged: Tab Switch Detected";
+      }
+    });
+
+    function submitAnswer() {
+      document.getElementById("result").innerText = "ANSWER_SUBMITTED";
+    }
+  </script>
+</body>
+</html>
