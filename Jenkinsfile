@@ -13,7 +13,7 @@ pipeline {
             steps {
                 checkout scm
                 sh '''
-                    docker run --rm \
+                    MSYS_NO_PATHCONV=1 docker run --rm \
                       -v "$(pwd)":/workspace \
                       -v maven-m2-cache:/root/.m2 \
                       -w /workspace \
