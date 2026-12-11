@@ -2,7 +2,7 @@ pipeline {
 agent any
 
 environment {
-    PATH = "C:\\terraform;C:\\\\Users\\\\User\\\\AppData\\\\Local\\\\Programs\\\\DockerDesktop\\\\resources\\\\bin;"
+    PATH = "C:\\terraform;C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
     DOCKER_IMAGE = "ashithshetty13/exam-guard-portal"
 }
 
@@ -10,7 +10,7 @@ stages {
     stage('1. Checkout & Unit Tests') {
         steps {
             sh '''
-              docker version
+              export MSYS_NO_PATHCONV=1
               docker run --rm \
                 -v /c/ProgramData/Jenkins/.jenkins/workspace/exam-guard-pipeline:/workspace \
                 -v maven-m2-cache:/root/.m2 \
@@ -25,17 +25,17 @@ stages {
         steps {
             withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                 sh '''
-                  echo "" | docker login -u "" --password-stdin
-                  docker build -f dockerfile -t ":" -t ":latest" .
+                  echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                  docker build -f dockerfile -t "${DOCKER_IMAGE}:${BUILD_NUMBER}" -t "${DOCKER_IMAGE}:latest" .
                   pushed=0
                   for attempt in 1 2 3; do
-                    if docker push ":" && docker push ":latest"; then
+                    if docker push "${DOCKER_IMAGE}:${BUILD_NUMBER}" && docker push "${DOCKER_IMAGE}:latest"; then
                       pushed=1
                       break
                     fi
                     sleep 5
                   done
-                  [ "" -eq 1 ]
+                  [ "$pushed" -eq 1 ]
                   docker image prune -f --filter until=24h
                 '''
             }
@@ -54,6 +54,7 @@ stages {
     stage('4. Selenium + Java Verification') {
         steps {
             sh '''
+              export MSYS_NO_PATHCONV=1
               docker run --rm \
                 -v /c/ProgramData/Jenkins/.jenkins/workspace/exam-guard-pipeline:/workspace \
                 -v maven-m2-cache:/root/.m2 \
@@ -69,9 +70,11 @@ post {
     always {
         withCredentials([string(credentialsId: 'slack-bot-token', variable: 'SLACK_TOKEN')]) {
             sh '''
-              curl -s -X POST -H "Authorization: Bearer " -H "Content-type: application/json" \
-                --data '{"channel":"#new-channel","text":"exam-guard-pipeline build finished"}' \
-                https://slack.com/api/chat.postMessage
+              if [ -n "$SLACK_TOKEN" ]; then
+                curl -s -X POST -H "Authorization: Bearer $SLACK_TOKEN" -H "Content-type: application/json" \
+                  --data '{"channel":"#new-channel","text":"exam-guard-pipeline build finished"}' \
+                  https://slack.com/api/chat.postMessage
+              fi
             '''
         }
     }
