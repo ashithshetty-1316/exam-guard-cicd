@@ -6,7 +6,7 @@ pipeline {
         DOCKERFILE_PATH = "src/main/java/com/campus/Dockerfile"
         EXAM_NS         = "exam-guard-ns"
         EXAM_URL        = "http://127.0.0.1:30080"
-        SLACK_CHANNEL   = "#exam-ops"
+        SLACK_CHANNEL   = "#new-channel"
         PATH            = "/c/Users/User/AppData/Local/Programs/DockerDesktop/resources/bin:${env.PATH}"
         MSYS_NO_PATHCONV = "1"
     }
